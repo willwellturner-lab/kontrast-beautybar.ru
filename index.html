@@ -269,7 +269,7 @@
     .policy-open:hover,.policy-open:focus-visible{color:var(--gold);outline-offset:4px}
     .footer-legal{display:flex;flex-wrap:wrap;align-items:center;gap:12px 30px;margin:34px 0 24px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
     .footer-legal .policy-open{margin:0;font-size:12px;letter-spacing:.035em}
-    .policy-overlay.open:not([hidden]){display:block!important;visibility:visible!important;pointer-events:auto!important}
+    .policy-overlay.open:not([hidden]){display:block!important;visibility:visible!important;pointer-events:auto!important;opacity:1}
     .policy-overlay[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
     .policy-window{position:relative;width:min(900px,100%);margin:24px auto;background:#171817;border:1px solid rgba(182,154,98,.65);box-shadow:0 20px 70px rgba(0,0,0,.55);padding:clamp(22px,4vw,48px);color:#e9e4d9}
     .policy-close{position:sticky;top:0;float:right;z-index:2;border:1px solid rgba(182,154,98,.6);background:#202220;color:#e9e4d9;padding:9px 14px;cursor:pointer;font-size:13px}
@@ -279,7 +279,7 @@
     .policy-window p,.policy-window li{font-size:14px;line-height:1.85;color:#c8c8bf}
     .policy-window a{color:#d2b879;text-decoration:underline}
     .policy-window ul{padding-left:22px}
-    body.policy-open{overflow:hidden}
+    body.policy-modal-active{overflow:hidden}
     @media(max-width:680px){.policy-overlay{padding:8px}.policy-window{margin:8px auto;padding:20px 17px}.policy-window p,.policy-window li{font-size:13px}.footer-legal{flex-direction:column;align-items:flex-start;gap:12px;margin:28px 0 20px;padding:20px 0}.footer-legal .policy-open{width:100%;padding:8px 0;font-size:13px}}
 
   
@@ -356,7 +356,9 @@
       .hero-content { max-width:100%; }
       .hero h1 { font-size:clamp(48px,14vw,68px); overflow-wrap:anywhere; }
       .hero .hero-copy { max-width:100%; }
-      .hero-actions, .hero-book { max-width:100%; }
+      /* На телефоне оставляем только фиксированную кнопку записи внизу экрана. */
+      .hero-actions { display:none!important; }
+      .hero-book { display:none!important; }
       .about-image { display:block; width:100%; height:auto!important; max-height:none; object-fit:contain!important; margin:0; }
       .gallery-grid { grid-template-columns:1fr 1fr; grid-auto-rows:auto; grid-template-rows:none; }
       .gallery-grid figure { min-width:0; height:auto; min-height:0; aspect-ratio:auto; }
@@ -366,9 +368,9 @@
       .location-photo { display:block; width:100%; height:auto!important; max-height:72vh; object-fit:contain!important; }
       .work-section { overflow:hidden; }
       .work-section > .wrap { width:100%; max-width:none; }
-      .work-section .work-grid { display:flex!important; flex-flow:row nowrap!important; align-items:center; gap:14px; width:100%; padding:0 16px 8px; overflow-x:auto; overflow-y:hidden; }
-      .work-section .work-card { display:flex; flex:0 0 auto!important; align-items:center; justify-content:center; width:auto!important; max-width:calc(100vw - 32px); height:auto!important; max-height:74vh; aspect-ratio:auto!important; overflow:visible!important; }
-      .work-section .work-card img { display:block; width:auto!important; height:auto!important; max-width:calc(100vw - 32px)!important; max-height:74vh!important; object-fit:contain!important; }
+      .work-section .work-grid { display:flex!important; flex-flow:row nowrap!important; align-items:center; gap:10px; width:100%; padding:0 12px 10px; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
+      .work-section .work-card { display:flex; flex:0 0 39vw!important; align-items:center; justify-content:center; width:39vw!important; max-width:39vw; height:54vw!important; max-height:360px; aspect-ratio:auto!important; overflow:hidden!important; scroll-snap-align:start; }
+      .work-section .work-card img { display:block; width:100%!important; height:100%!important; max-width:100%!important; max-height:100%!important; object-fit:contain!important; object-position:center; }
       .price-grid, .subscription-grid, .seo-pages .seo-grid { grid-template-columns:minmax(0,1fr); }
       .price-card, .location-card, .about-copy, .service { min-width:0; }
       .price-list>div, .subscription-grid span { align-items:flex-start; }
@@ -391,6 +393,16 @@
       .gallery-grid { gap:8px; }
       .policy-window { padding:18px 13px; }
     }
+
+    /* Финальные точечные исправления мобильной версии и юридических окон */
+    @media (max-width:680px) {
+      .hero.hero-banner .hero-actions { display:none!important; }
+      .work-section .work-grid { gap:10px!important; padding-left:12px!important; padding-right:12px!important; }
+      .work-section .work-card { flex-basis:39vw!important; width:39vw!important; height:54vw!important; max-width:39vw!important; max-height:360px!important; }
+      .work-section .work-card img { width:100%!important; height:100%!important; max-width:100%!important; max-height:100%!important; object-fit:contain!important; }
+    }
+    .policy-overlay[hidden] { display:none!important; visibility:hidden!important; pointer-events:none!important; }
+    .policy-overlay.open:not([hidden]) { display:block!important; visibility:visible!important; pointer-events:auto!important; }
 
   </style>
 <script type="application/ld+json">
@@ -866,9 +878,9 @@
         item.setAttribute('aria-hidden', 'true');
       });
       modal.hidden = false;
-      modal.removeAttribute('aria-hidden');
+      modal.setAttribute('aria-hidden', 'false');
       modal.classList.add('open');
-      document.body.classList.add('policy-open');
+      document.body.classList.add('policy-modal-active');
       modal.scrollTop = 0;
       const closeButton = modal.querySelector('[data-policy-close]');
       if (closeButton) closeButton.focus({preventScroll:true});
@@ -878,7 +890,7 @@
       modal.classList.remove('open');
       modal.hidden = true;
       modal.setAttribute('aria-hidden', 'true');
-      if (!document.querySelector('.policy-overlay.open')) document.body.classList.remove('policy-open');
+      if (!document.querySelector('.policy-overlay.open')) document.body.classList.remove('policy-modal-active');
     };
     document.addEventListener('click', event => {
       const target = event.target instanceof Element ? event.target : null;
