@@ -267,6 +267,10 @@
     .policy-overlay.open{display:block!important}
     .policy-open{display:block;width:fit-content;max-width:100%;margin:8px 0;padding:0;border:0;background:transparent;color:inherit;text-align:left;text-decoration:underline;text-decoration-color:rgba(182,154,98,.7);text-underline-offset:4px;font:inherit;line-height:1.6;cursor:pointer}
     .policy-open:hover,.policy-open:focus-visible{color:var(--gold);outline-offset:4px}
+    .footer-legal{display:flex;flex-wrap:wrap;align-items:center;gap:12px 30px;margin:34px 0 24px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .footer-legal .policy-open{margin:0;font-size:12px;letter-spacing:.035em}
+    .policy-overlay.open:not([hidden]){display:block!important;visibility:visible!important;pointer-events:auto!important}
+    .policy-overlay[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
     .policy-window{position:relative;width:min(900px,100%);margin:24px auto;background:#171817;border:1px solid rgba(182,154,98,.65);box-shadow:0 20px 70px rgba(0,0,0,.55);padding:clamp(22px,4vw,48px);color:#e9e4d9}
     .policy-close{position:sticky;top:0;float:right;z-index:2;border:1px solid rgba(182,154,98,.6);background:#202220;color:#e9e4d9;padding:9px 14px;cursor:pointer;font-size:13px}
     .policy-window .meta{color:#b69a62;font-size:10px;letter-spacing:.2em;text-transform:uppercase;margin:8px 0 18px}
@@ -276,7 +280,7 @@
     .policy-window a{color:#d2b879;text-decoration:underline}
     .policy-window ul{padding-left:22px}
     body.policy-open{overflow:hidden}
-    @media(max-width:680px){.policy-overlay{padding:8px}.policy-window{margin:8px auto;padding:20px 17px}.policy-window p,.policy-window li{font-size:13px}}
+    @media(max-width:680px){.policy-overlay{padding:8px}.policy-window{margin:8px auto;padding:20px 17px}.policy-window p,.policy-window li{font-size:13px}.footer-legal{flex-direction:column;align-items:flex-start;gap:12px;margin:28px 0 20px;padding:20px 0}.footer-legal .policy-open{width:100%;padding:8px 0;font-size:13px}}
 
   
     /* Gallery: single horizontal strip, full uncropped photographs */
@@ -687,14 +691,16 @@
 <a href="seo/massazh-pribrezhny-park.html">Массаж в ЖК «Прибрежный Парк»</a>
 <a href="seo/lpg-endosfera.html">LPG-массаж и эндосфера в Домодедово</a>
 <a href="seo/voskovaya-epilyaciya.html">Восковая эпиляция в Домодедово</a>
-<button class="policy-open" data-policy-open="policy-privacy" type="button">Политика обработки персональных данных</button>
-<button class="policy-open" data-policy-open="policy-cookie" type="button">Политика использования Cookie</button>
 </div>
+</div>
+<div class="footer-legal" aria-label="Юридические документы">
+  <button class="policy-open" data-policy-open="policy-privacy" type="button">Политика обработки персональных данных</button>
+  <button class="policy-open" data-policy-open="policy-cookie" type="button">Политика использования Cookie</button>
 </div>
 <div class="footer-bottom"><span>© <span id="year"></span> Контраст · Ногтевая студия</span><span>ЖК «Прибрежный Парк», улица Мезенцева, 14, 1 этаж · с. Ям, городской округ Домодедово, Московская область, 142030</span></div>
 </div>
 </footer>
-<div aria-label="Политика обработки персональных данных" aria-modal="true" class="policy-overlay" id="policy-privacy" hidden role="dialog">
+<div aria-label="Политика обработки персональных данных" aria-modal="true" class="policy-overlay" id="policy-privacy" hidden aria-hidden="true" role="dialog">
 <div class="policy-window">
 <button aria-label="Закрыть документ" class="policy-close" data-policy-close="" type="button">Закрыть ✕</button>
 <div class="meta">КОНТРАСТ · NAIL STUDIO</div><h1>ПОЛИТИКА ОБРАБОТКИ ПЕРСОНАЛЬНЫХ ДАННЫХ</h1>
@@ -787,7 +793,7 @@
 </ul><a class="back" href="index.html">← Вернуться на сайт</a>
 </div>
 </div>
-<div aria-label="Политика использования файлов Cookie" aria-modal="true" class="policy-overlay" id="policy-cookie" hidden role="dialog">
+<div aria-label="Политика использования файлов Cookie" aria-modal="true" class="policy-overlay" id="policy-cookie" hidden aria-hidden="true" role="dialog">
 <div class="policy-window">
 <button aria-label="Закрыть документ" class="policy-close" data-policy-close="" type="button">Закрыть ✕</button>
 <div class="meta">КОНТРАСТ · NAIL STUDIO</div><h1>ПОЛИТИКА ИСПОЛЬЗОВАНИЯ ФАЙЛОВ COOKIE</h1>
@@ -850,40 +856,49 @@
     nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');menuBtn.textContent='☰';}));
     document.getElementById('year').textContent=new Date().getFullYear();
 
-    // Документы открываются только по нажатию на соответствующие кнопки.
-    document.querySelectorAll('[data-policy-open]').forEach(button=>{
-      button.addEventListener('click',()=>{
-        const modal=document.getElementById(button.dataset.policyOpen);
-        if(!modal) return;
-        document.querySelectorAll('.policy-overlay').forEach(item=>{
-          item.classList.remove('open');
-          item.hidden=true;
-        });
-        modal.hidden=false;
-        modal.classList.add('open');
-        document.body.classList.add('policy-open');
+    // Юридические документы: делегированное управление модальными окнами.
+    const openPolicyModal = id => {
+      const modal = document.getElementById(id);
+      if (!modal || !modal.classList.contains('policy-overlay')) return;
+      document.querySelectorAll('.policy-overlay').forEach(item => {
+        item.classList.remove('open');
+        item.hidden = true;
+        item.setAttribute('aria-hidden', 'true');
       });
-    });
-    const closePolicyModal = modal => {
-      if(!modal) return;
-      modal.classList.remove('open');
-      modal.hidden=true;
-      if(!document.querySelector('.policy-overlay.open')){
-        document.body.classList.remove('policy-open');
-      }
+      modal.hidden = false;
+      modal.removeAttribute('aria-hidden');
+      modal.classList.add('open');
+      document.body.classList.add('policy-open');
+      modal.scrollTop = 0;
+      const closeButton = modal.querySelector('[data-policy-close]');
+      if (closeButton) closeButton.focus({preventScroll:true});
     };
-    document.querySelectorAll('[data-policy-close]').forEach(button=>{
-      button.addEventListener('click',()=>closePolicyModal(button.closest('.policy-overlay')));
-    });
-    document.querySelectorAll('.policy-overlay').forEach(modal=>{
-      modal.addEventListener('click',event=>{
-        if(event.target===modal) closePolicyModal(modal);
-      });
-    });
-    document.addEventListener('keydown',event=>{
-      if(event.key==='Escape'){
-        document.querySelectorAll('.policy-overlay.open').forEach(closePolicyModal);
+    const closePolicyModal = modal => {
+      if (!modal) return;
+      modal.classList.remove('open');
+      modal.hidden = true;
+      modal.setAttribute('aria-hidden', 'true');
+      if (!document.querySelector('.policy-overlay.open')) document.body.classList.remove('policy-open');
+    };
+    document.addEventListener('click', event => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      const opener = target.closest('[data-policy-open]');
+      if (opener) {
+        event.preventDefault();
+        openPolicyModal(opener.getAttribute('data-policy-open'));
+        return;
       }
+      const closer = target.closest('[data-policy-close]');
+      if (closer) {
+        event.preventDefault();
+        closePolicyModal(closer.closest('.policy-overlay'));
+        return;
+      }
+      if (target.classList.contains('policy-overlay')) closePolicyModal(target);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') document.querySelectorAll('.policy-overlay.open').forEach(closePolicyModal);
     });
 
   </script>
